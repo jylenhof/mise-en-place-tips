@@ -7,7 +7,8 @@ permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  # Runs are per PR: a newer event makes the older run stale.
+  cancel-in-progress: true
 defaults:
   run:
     shell: bash --noprofile --norc -eo pipefail {0}

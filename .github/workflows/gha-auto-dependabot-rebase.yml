@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   auto-rebase:
+    # Skip the scheduled run outside this repository (forks inherit the cron).
+    if: ${{ github.event_name != 'schedule' || github.repository == 'jylenhof/mise-en-place-tips' }}
     name: rebase oldest outdated dependabot PR
     permissions:
       contents: read # compare PR heads with their base branch
