@@ -1,0 +1,19 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+
+# GUI apps that only ship as an AppImage (Linux) or a .dmg (macOS)
+
+[tool_alias]
+# the repository is named "app", so give the tool a clearer name
+copilot-app = "github:github/app"
+
+[tools."github:stablyai/orca"]
+version = "latest"
+platforms.linux-x64 = { asset_pattern = "orca-linux.AppImage", bin = "orca-ide" }
+platforms.macos-arm64 = { asset_pattern = "orca-macos-arm64.dmg" }
+platforms.macos-x64 = { asset_pattern = "orca-macos-x64.dmg" }
+
+[tools.copilot-app]
+version = "latest"
+platforms.linux-x64 = { asset_pattern = "GitHub-Copilot-linux-x64.AppImage", bin = "github-copilot" }
+platforms.macos-arm64 = { asset_pattern = "GitHub-Copilot-darwin-arm64.dmg" }
+platforms.macos-x64 = { asset_pattern = "GitHub-Copilot-darwin-x64.dmg" }
