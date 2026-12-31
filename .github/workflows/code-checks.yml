@@ -46,7 +46,9 @@ jobs:
       - name: Set up mise
         uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
-          # uv/pipx backend tools break when restored from the mise cache (jdx/mise#13984)
+          # Cache disabled: tools installed via the uv/pipx backends break
+          # when restored from the mise cache (upstream issue, not fixed yet):
+          # https://github.com/jdx/mise/discussions/13984
           cache: false
           version: ${{ inputs.mise_version || vars.MISE_VERSION }}
 
