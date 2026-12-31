@@ -37,6 +37,8 @@ defaults:
     shell: bash --noprofile --norc -eo pipefail {0}
 jobs:
   upgrade:
+    # Skip the scheduled run outside this repository (forks inherit the cron).
+    if: ${{ github.event_name != 'schedule' || github.repository == 'jylenhof/mise-en-place-tips' }}
     name: Upgrade local mise tools
     runs-on: ubuntu-24.04
     environment: github-app
