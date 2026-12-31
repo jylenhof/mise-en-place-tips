@@ -1,0 +1,75 @@
+# Installing GUI apps with mise (AppImage on Linux, DMG on macOS) and adding them to the launcher or Dock
+
+Some desktop apps are not CLI tools: they ship as a single AppImage on Linux and as a `.dmg` on macOS, and are published on GitHub like any other release. `mise` can install them with the `github` backend, and the same `[tools]` entry can cover both platforms.
+
+This tip uses two examples:
+
+- [Orca](https://github.com/stablyai/orca) (`github:stablyai/orca`)
+- The GitHub Copilot app (`github:github/app`)
+
+## Install for each platform
+
+Use `platforms` to pick one asset per OS and architecture. `linux-x64` and `macos-arm64` / `macos-x64` are the platform keys `mise` uses.
+
+```toml
+[tool_alias]
+# the repository is named "app", so give the tool a clearer name
+copilot-app = "github:github/app"
+
+[tools."github:stablyai/orca"]
+version = "latest"
+platforms.linux-x64 = { asset_pattern = "orca-linux.AppImage", bin = "orca-ide" }
+platforms.macos-arm64 = { asset_pattern = "orca-macos-arm64.dmg" }
+platforms.macos-x64 = { asset_pattern = "orca-macos-x64.dmg" }
+
+[tools.copilot-app]
+version = "latest"
+platforms.linux-x64 = { asset_pattern = "GitHub-Copilot-linux-x64.AppImage", bin = "github-copilot" }
+platforms.macos-arm64 = { asset_pattern = "GitHub-Copilot-darwin-arm64.dmg" }
+platforms.macos-x64 = { asset_pattern = "GitHub-Copilot-darwin-x64.dmg" }
+```
+
+Notes:
+
+- On Linux, `bin` sets the name of the executable that `mise` puts on your `PATH`. Here it renames the AppImage to `orca-ide` and `github-copilot`.
+- `asset_pattern` is required: the release assets have no version in their names, and the `github` backend would otherwise pick a different asset.
+- A `.dmg` is never chosen automatically, so `asset_pattern` must name it.
+- `copilot-app` is a [`tool_alias`](../tips_001/README.md): the repository is `app`, which is too generic as a tool name.
+
+## Add a launcher entry and icon
+
+An AppImage carries its own `.desktop` file and icon, but the desktop does not know about it until the file is copied to the XDG directories. The script `mise-tasks/desktop-entry.sh` does that for you:
+
+- **Linux:** it extracts the `.desktop` file and icon from the AppImage, points `Exec=` at the `mise`-managed binary, and writes them to `~/.local/share/applications/` and `~/.local/share/icons/mise-apps/`. The app then appears in your application menu with its icon.
+- **macOS:** it links the `.app` bundle from the `mise` install directory into `~/Applications`. Then drag it to the Dock.
+
+Add the tasks to your `mise.toml`:
+
+```toml
+[tasks.desktop-orca]
+description = "Add Orca to the launcher (Linux) or ~/Applications (macOS)"
+run = 'mise-tasks/desktop-entry.sh "$(mise where github:stablyai/orca)" Orca'
+
+[tasks.desktop-copilot]
+description = "Add GitHub Copilot to the launcher (Linux) or ~/Applications (macOS)"
+run = 'mise-tasks/desktop-entry.sh "$(mise where copilot-app)" "GitHub Copilot"'
+```
+
+Then run:
+
+```bash
+mise install
+mise run desktop-orca
+mise run desktop-copilot
+```
+
+Run the tasks again after `mise install` updates an app to a new version: the launcher entry points at the install directory of the version that was current when the task ran.
+
+## Icons on macOS
+
+The Dock takes its icon from the `.app` bundle, so there is nothing to extract: once the app is linked in `~/Applications`, drag it to the Dock and it keeps its own icon.
+
+## Limits
+
+- The Linux script was tested with Orca 1.4.327 and GitHub Copilot 1.8.0 (AppImages), on Linux x86_64 with mise 2026.12.21.
+- The macOS part has not been run on a Mac. The DMG layout was checked by listing the archive contents, so the script searches for the `.app` rather than assuming a path.
