@@ -43,16 +43,13 @@ An AppImage carries its own `.desktop` file and icon, but the desktop does not k
 - **Linux:** it extracts the `.desktop` file and icon from the AppImage, points `Exec=` at the `mise`-managed binary, and writes them to `~/.local/share/applications/` and `~/.local/share/icons/mise-apps/`. The app then appears in your application menu with its icon.
 - **macOS:** it links the `.app` bundle from the `mise` install directory into `~/Applications`. Then drag it to the Dock.
 
-The task is defined in `mise.toml`. Its `usage` block tells `mise` which arguments and flags it takes, so `mise` validates them and generates `--help`. The script reads them from the `usage_*` environment variables:
+The task is the script itself: `mise-tasks/desktop-entry.sh`. `mise` discovers files in `mise-tasks/` automatically, and reads its `#MISE` and `#USAGE` header lines for the description, arguments and flags. `mise` validates the arguments and generates `--help`, and the script reads them from the `usage_*` environment variables:
 
-```toml
-[tasks.desktop-entry]
-description = "Add an installed GUI app to the launcher (Linux) or ~/Applications (macOS)"
-usage = '''
-arg "<tool>" help="mise tool to add, e.g. github:stablyai/orca or copilot-app"
-flag "--name <name>" help="name used for the launcher file (default: last part of the tool name)"
-'''
-run = "mise-tasks/desktop-entry.sh"
+```bash
+#!/usr/bin/env bash
+#MISE description="Add an installed GUI app to the launcher (Linux) or ~/Applications (macOS)"
+#USAGE arg "<tool>" help="mise tool to add, e.g. github:stablyai/orca or copilot-app"
+#USAGE flag "--name <name>" help="name used for the launcher file (default: last part of the tool name)"
 ```
 
 Then run:

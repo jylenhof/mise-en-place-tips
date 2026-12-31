@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+#MISE description="Add an installed GUI app to the launcher (Linux) or ~/Applications (macOS)"
+#USAGE arg "<tool>" help="mise tool to add, e.g. github:stablyai/orca or copilot-app"
+#USAGE flag "--name <name>" help="name used for the launcher file (default: last part of the tool name)"
+#
 # Make a GUI app installed by mise show up in the launcher (Linux) or the Dock (macOS).
 #
 #   Linux:  the install directory holds an AppImage. Its .desktop file and icon are
@@ -7,9 +11,9 @@
 #   macOS:  the install directory holds an .app bundle. It is linked into ~/Applications,
 #           from where it can be dragged to the Dock.
 #
-# mise parses the arguments and flags (see `usage` in mise.toml) and passes them as
-# environment variables: usage_tool (required) and usage_name (optional).
-# shellcheck disable=SC2154 # usage_* are set by mise from the usage spec, not in this file
+# mise reads the #MISE and #USAGE lines above, parses the arguments and flags, and passes
+# them as environment variables: usage_tool (required) and usage_name (optional).
+# shellcheck disable=SC2154 # usage_* are set by mise from the #USAGE lines, not in this file
 set -euo pipefail
 
 install_dir=$(mise where "$usage_tool")
