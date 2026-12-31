@@ -40,8 +40,10 @@ Notes:
 
 An AppImage carries its own `.desktop` file and icon, but the desktop does not know about it until the file is copied to the XDG directories. The script `mise-tasks/desktop-entry.sh` does that for you:
 
-- **Linux:** it extracts the `.desktop` file and icon from the AppImage, points `Exec=` at the `mise`-managed binary, and writes them to `~/.local/share/applications/` and `~/.local/share/icons/mise-apps/`. The app then appears in your application menu with its icon.
-- **macOS:** it links the `.app` bundle from the `mise` install directory into `~/Applications`. Then drag it to the Dock.
+- **Linux:** it extracts the `.desktop` file and icon from the AppImage and writes them to `~/.local/share/applications/` and `~/.local/share/icons/mise-apps/`. `Exec=` points at the app's `latest` install, so the app appears in your application menu with its icon.
+- **macOS:** it links the `.app` bundle from the `latest` install into `~/Applications`. Then drag it to the Dock.
+
+The `latest` link is the one mise keeps in each tool's install directory (`installs/<tool>/latest`). mise moves it when it installs a newer version, and leaves it alone when an older one is installed. The entries therefore keep working across updates without any change.
 
 The task is the script itself: `mise-tasks/desktop-entry.sh`. `mise` discovers files in `mise-tasks/` automatically, and reads its `#MISE` and `#USAGE` header lines for the description, arguments and flags. `mise` validates the arguments and generates `--help`, and the script reads them from the `usage_*` environment variables:
 
@@ -60,7 +62,7 @@ mise run desktop-entry github:stablyai/orca --name Orca
 mise run desktop-entry copilot-app
 ```
 
-Run the task again after `mise install` updates an app to a new version: the launcher entry points at the install directory of the version that was current when the task ran.
+After an update, rerun the task to refresh the icon and the version in the entry. Rerunning replaces the existing entry, icon and link, so it is safe to run as often as you like.
 
 ## Icons on macOS
 
@@ -68,5 +70,5 @@ The Dock takes its icon from the `.app` bundle, so there is nothing to extract: 
 
 ## Limits
 
-- The Linux script was tested with Orca 1.4.327 and GitHub Copilot 1.8.0 (AppImages), on Linux x86_64 with mise 2026.12.21.
+- The Linux script was tested with Orca 1.4.327 and GitHub Copilot 1.8.0 (AppImages), on Linux x86_64 with mise 2026.12.21. The update path was tested by installing Orca 1.4.329 over 1.4.327 and rerunning the task.
 - The macOS part has not been run on a Mac. The DMG layout was checked by listing the archive contents, so the script searches for the `.app` rather than assuming a path.

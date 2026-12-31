@@ -5,25 +5,33 @@
 #
 # Make a GUI app installed by mise show up in the launcher (Linux) or the Dock (macOS).
 #
-#   Linux:  the install directory holds an AppImage. Its .desktop file and icon are
-#           extracted and written under the XDG data directory, so the app appears in
-#           the application menu with its own icon.
-#   macOS:  the install directory holds an .app bundle. It is linked into ~/Applications,
-#           from where it can be dragged to the Dock.
+#   Linux:  the install holds an AppImage. Its .desktop file and icon are extracted and
+#           written under the XDG data directory, so the app appears in the application
+#           menu with its own icon.
+#   macOS:  the install holds an .app bundle. It is linked into ~/Applications, from where
+#           it can be dragged to the Dock.
+#
+# The entries point at mise's "latest" link of the tool (installs/<tool>/latest), which
+# mise moves to each newer version it installs. A new version therefore needs no new
+# entry. Rerunning the task replaces the entry, the icon and the link.
 #
 # mise reads the #MISE and #USAGE lines above, parses the arguments and flags, and passes
 # them as environment variables: usage_tool (required) and usage_name (optional).
 # shellcheck disable=SC2154 # usage_* are set by mise from the #USAGE lines, not in this file
 set -euo pipefail
 
-install_dir=$(mise where "$usage_tool")
+latest_dir=$(dirname "$(mise where "$usage_tool")")/latest
+if [ ! -d "$latest_dir" ]; then
+  echo "no 'latest' install for $usage_tool" >&2
+  exit 1
+fi
 name=${usage_name:-${usage_tool##*/}}
 
 case "$(uname -s)" in
 Linux)
-  appimage=$(find "$install_dir" -maxdepth 1 -type f -perm -u+x | head -n 1)
+  appimage=$(find -H "$latest_dir" -maxdepth 1 -type f -perm -u+x | head -n 1)
   if [ -z "$appimage" ]; then
-    echo "no executable found in $install_dir" >&2
+    echo "no executable found in $latest_dir" >&2
     exit 1
   fi
 
@@ -53,14 +61,19 @@ Linux)
     exit 1
   fi
 
+  # Replace the previous icon, even if its extension differs.
+  rm -f "$icons_dir/$slug".png "$icons_dir/$slug".svg
   icon_out=$icons_dir/$slug.${icon##*.}
   cp -L "$icon" "$icon_out"
 
   # The AppImage's own Exec (AppRun, or the binary name) only works inside the image.
+  # Write the entry to a temporary file first, then move it into place.
   entry=$apps_dir/mise-$slug.desktop
+  tmp_entry=$work/entry.desktop
   sed -e "s|^Exec=.*|Exec=\"$appimage\" %U|" \
     -e "s|^Icon=.*|Icon=$icon_out|" \
-    -e '/^TryExec=/d' "$desktop" >"$entry"
+    -e '/^TryExec=/d' "$desktop" >"$tmp_entry"
+  mv -f "$tmp_entry" "$entry"
 
   if command -v update-desktop-database >/dev/null; then
     update-desktop-database "$apps_dir" || true
@@ -68,9 +81,9 @@ Linux)
   echo "added $entry (icon: $icon_out)"
   ;;
 Darwin)
-  app=$(find "$install_dir" -maxdepth 3 -name '*.app' -prune -print | head -n 1)
+  app=$(find -H "$latest_dir" -maxdepth 3 -name '*.app' -prune -print | head -n 1)
   if [ -z "$app" ]; then
-    echo "no .app bundle found in $install_dir" >&2
+    echo "no .app bundle found in $latest_dir" >&2
     exit 1
   fi
 
