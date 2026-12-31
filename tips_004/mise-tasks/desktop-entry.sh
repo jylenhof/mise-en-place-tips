@@ -7,11 +7,13 @@
 #   macOS:  the install directory holds an .app bundle. It is linked into ~/Applications,
 #           from where it can be dragged to the Dock.
 #
-# Usage: desktop-entry.sh <mise install directory> <display name>
+# mise parses the arguments and flags (see `usage` in mise.toml) and passes them as
+# environment variables: usage_tool (required) and usage_name (optional).
+# shellcheck disable=SC2154 # usage_* are set by mise from the usage spec, not in this file
 set -euo pipefail
 
-install_dir=${1:?usage: desktop-entry.sh <install dir> <display name>}
-name=${2:?usage: desktop-entry.sh <install dir> <display name>}
+install_dir=$(mise where "$usage_tool")
+name=${usage_name:-${usage_tool##*/}}
 
 case "$(uname -s)" in
 Linux)

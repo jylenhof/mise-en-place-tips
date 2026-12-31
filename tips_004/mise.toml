@@ -18,10 +18,10 @@ platforms.linux-x64 = { asset_pattern = "GitHub-Copilot-linux-x64.AppImage", bin
 platforms.macos-arm64 = { asset_pattern = "GitHub-Copilot-darwin-arm64.dmg" }
 platforms.macos-x64 = { asset_pattern = "GitHub-Copilot-darwin-x64.dmg" }
 
-[tasks.desktop-orca]
-description = "Add Orca to the launcher (Linux) or ~/Applications (macOS)"
-run = 'mise-tasks/desktop-entry.sh "$(mise where github:stablyai/orca)" Orca'
-
-[tasks.desktop-copilot]
-description = "Add GitHub Copilot to the launcher (Linux) or ~/Applications (macOS)"
-run = 'mise-tasks/desktop-entry.sh "$(mise where copilot-app)" "GitHub Copilot"'
+[tasks.desktop-entry]
+description = "Add an installed GUI app to the launcher (Linux) or ~/Applications (macOS)"
+usage = '''
+arg "<tool>" help="mise tool to add, e.g. github:stablyai/orca or copilot-app"
+flag "--name <name>" help="name used for the launcher file (default: last part of the tool name)"
+'''
+run = "mise-tasks/desktop-entry.sh"

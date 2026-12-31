@@ -43,27 +43,27 @@ An AppImage carries its own `.desktop` file and icon, but the desktop does not k
 - **Linux:** it extracts the `.desktop` file and icon from the AppImage, points `Exec=` at the `mise`-managed binary, and writes them to `~/.local/share/applications/` and `~/.local/share/icons/mise-apps/`. The app then appears in your application menu with its icon.
 - **macOS:** it links the `.app` bundle from the `mise` install directory into `~/Applications`. Then drag it to the Dock.
 
-Add the tasks to your `mise.toml`:
+The task is defined in `mise.toml`. Its `usage` block tells `mise` which arguments and flags it takes, so `mise` validates them and generates `--help`. The script reads them from the `usage_*` environment variables:
 
 ```toml
-[tasks.desktop-orca]
-description = "Add Orca to the launcher (Linux) or ~/Applications (macOS)"
-run = 'mise-tasks/desktop-entry.sh "$(mise where github:stablyai/orca)" Orca'
-
-[tasks.desktop-copilot]
-description = "Add GitHub Copilot to the launcher (Linux) or ~/Applications (macOS)"
-run = 'mise-tasks/desktop-entry.sh "$(mise where copilot-app)" "GitHub Copilot"'
+[tasks.desktop-entry]
+description = "Add an installed GUI app to the launcher (Linux) or ~/Applications (macOS)"
+usage = '''
+arg "<tool>" help="mise tool to add, e.g. github:stablyai/orca or copilot-app"
+flag "--name <name>" help="name used for the launcher file (default: last part of the tool name)"
+'''
+run = "mise-tasks/desktop-entry.sh"
 ```
 
 Then run:
 
 ```bash
 mise install
-mise run desktop-orca
-mise run desktop-copilot
+mise run desktop-entry github:stablyai/orca --name Orca
+mise run desktop-entry copilot-app
 ```
 
-Run the tasks again after `mise install` updates an app to a new version: the launcher entry points at the install directory of the version that was current when the task ran.
+Run the task again after `mise install` updates an app to a new version: the launcher entry points at the install directory of the version that was current when the task ran.
 
 ## Icons on macOS
 
